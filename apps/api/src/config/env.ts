@@ -25,7 +25,7 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().default('./uploads'),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(10),
   INITIAL_ADMIN_EMAIL: z.string().email().optional().or(z.literal('')),
-  INITIAL_ADMIN_PASSWORD: z.string().min(12).optional().or(z.literal('')),
+  INITIAL_ADMIN_PASSWORD: z.string().min(8).optional().or(z.literal('')),
   INITIAL_ADMIN_NAME: z.string().min(2).max(100).optional(),
   SERVE_WEB_DIST: z.enum(['true', 'false']).default('true'),
 });

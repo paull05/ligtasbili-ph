@@ -24,8 +24,8 @@ async function bootstrapProductionAdmin() {
 
   await db.query(
     `INSERT INTO audit_logs (actor_id, actor_email, action, entity_type, entity_id, details)
-     VALUES ($1, $2, 'PRODUCTION_ADMIN_BOOTSTRAPPED', 'users', $1, $3)`,
-    [res.rows[0].id, email, JSON.stringify({ role: 'ADMIN', mode: 'production' })]
+     VALUES ($1, $2, 'PRODUCTION_ADMIN_BOOTSTRAPPED', 'users', $3, $4)`,
+    [res.rows[0].id, email, String(res.rows[0].id), JSON.stringify({ role: 'ADMIN', mode: 'production' })]
   );
   console.log(`[LigtasBili API] Bootstrapped initial production ADMIN account (${email}).`);
 }
@@ -41,8 +41,8 @@ async function bootstrap() {
   }
 
   const app = createApp();
-  const server = app.listen(env.PORT, () => {
-    console.log(`[LigtasBili API] Listening on http://localhost:${env.PORT} (env=${env.NODE_ENV}, db=${db.mode})`);
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`[LigtasBili API] Listening on http://0.0.0.0:${env.PORT} (env=${env.NODE_ENV}, db=${db.mode})`);
   });
 
   const shutdown = async () => {

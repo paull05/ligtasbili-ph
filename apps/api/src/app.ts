@@ -21,7 +21,7 @@ export function createApp() {
   app.use(attachRequestId);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-  const origins = env.CORS_ORIGIN.split(',').map((s) => s.trim());
+  const origins = env.CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, ''));
   app.use(
     cors({
       origin: (origin, cb) => {
@@ -60,11 +60,12 @@ export function createApp() {
   });
 
   // Serve built React frontend automatically in single-service production deployment (e.g. Render / Railway / VPS)
-  const webDistDir = path.resolve(__dirname, '../../../web/dist');
+  const webDistDir = path.resolve(__dirname, '../../web/dist');
   const shouldServeWeb =
     env.NODE_ENV === 'production' && env.SERVE_WEB_DIST === 'true' && fs.existsSync(path.join(webDistDir, 'index.html'));
 
   if (shouldServeWeb) {
+    console.log(`[LigtasBili API] Serving static web bundle from ${webDistDir}`);
     app.use(express.static(webDistDir, { maxAge: '1h' }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api')) return next();
