@@ -1,0 +1,23 @@
+{
+  "name": "ligtasbili-ph",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LigtasBili PH — Privacy-Preserving Online-Selling Scam Risk Checker & Tamper-Evident PNP-ACG/CICC Evidence Dossier Builder",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c green,yellow \"npm --workspace=apps/api run dev\" \"npm --workspace=apps/web run dev\"",
+    "db:migrate": "npm --workspace=apps/api run db:migrate",
+    "db:seed": "npm --workspace=apps/api run db:seed",
+    "db:setup": "npm --workspace=apps/api run db:migrate && npm --workspace=apps/api run db:seed",
+    "typecheck": "npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
+    "test": "npm --workspace=apps/api run test",
+    "build": "npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

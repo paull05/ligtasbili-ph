@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ligtasbili-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ligtasbili
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ligtasbili_dev_pass}
+      POSTGRES_DB: ligtasbili_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ligtasbili -d ligtasbili_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
