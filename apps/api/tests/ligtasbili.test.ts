@@ -165,4 +165,61 @@ describe('LigtasBili PH — Privacy, Corroboration Risk, Forensics PDF, Appeals 
       });
     expect(noConsentAppeal.status).toBe(400);
   });
+
+  it('enforces ADMIN-only RBAC for Moderator Management, password change, and instant deactivation', async () => {
+    const modLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'mod@ligtasbili.ph', password: 'LigtasBili@2026!' });
+    const modToken = modLogin.body.data.accessToken as string;
+
+    // MODERATOR must receive 403 FORBIDDEN on Admin-only endpoints
+    const forbiddenList = await request(app)
+      .get('/api/v1/admin/users')
+      .set('Authorization', `Bearer ${modToken}`);
+    expect(forbiddenList.status).toBe(403);
+
+    // ADMIN logs in and creates a new Moderator
+    const adminLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'admin@ligtasbili.ph', password: 'LigtasBili@2026!' });
+    const adminToken = adminLogin.body.data.accessToken as string;
+
+    const createdRes = await request(app)
+      .post('/api/v1/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        fullName: 'Paolo Santos',
+        email: 'paolo.mod@ligtasbili.ph',
+        password: 'TempPassword123!',
+        role: 'MODERATOR',
+      });
+    expect(createdRes.status).toBe(201);
+    const createdId = createdRes.body.data.id as string;
+
+    // Newly created Moderator signs in and changes their own password
+    const newModLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'paolo.mod@ligtasbili.ph', password: 'TempPassword123!' });
+    expect(newModLogin.status).toBe(200);
+    const newModToken = newModLogin.body.data.accessToken as string;
+
+    const changePwRes = await request(app)
+      .post('/api/v1/auth/change-password')
+      .set('Authorization', `Bearer ${newModToken}`)
+      .send({ currentPassword: 'TempPassword123!', newPassword: 'NewStrongPassword456!' });
+    expect(changePwRes.status).toBe(200);
+
+    // ADMIN deactivates the Moderator -> login must immediately fail with 401
+    const deactivateRes = await request(app)
+      .patch(`/api/v1/admin/users/${createdId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: false });
+    expect(deactivateRes.status).toBe(200);
+    expect(deactivateRes.body.data.isActive).toBe(false);
+
+    const blockedLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'paolo.mod@ligtasbili.ph', password: 'NewStrongPassword456!' });
+    expect(blockedLogin.status).toBe(401);
+  });
 });

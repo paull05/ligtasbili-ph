@@ -55,6 +55,9 @@ export function createApp() {
         '/api/v1/moderation/reports': { get: { summary: 'Moderator verification queue (RBAC)' } },
         '/api/v1/moderation/reports/{id}/decide': { post: { summary: 'Verify/reject report & recompute risk score' } },
         '/api/v1/moderation/appeals/{id}/resolve': { post: { summary: 'Resolve dispute appeal & clear identifier if upheld' } },
+        '/api/v1/admin/users': { get: { summary: 'List staff & moderators (ADMIN only)' }, post: { summary: 'Create new Moderator or Admin account (ADMIN only)' } },
+        '/api/v1/admin/users/{id}/status': { patch: { summary: 'Activate or deactivate staff account & revoke tokens (ADMIN only)' } },
+        '/api/v1/auth/change-password': { post: { summary: 'Change authenticated staff password' } },
       },
     });
   });

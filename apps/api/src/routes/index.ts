@@ -18,6 +18,12 @@ import {
 } from '../services/report.service.js';
 import { getPublicStats, lookupIdentifierRisk } from '../services/risk.service.js';
 import { evidenceStorage } from '../services/storage.service.js';
+import {
+  changeOwnPassword,
+  createStaffUser,
+  listStaffUsers,
+  setStaffUserActive,
+} from '../services/users.service.js';
 
 export const v1Router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -241,6 +247,21 @@ v1Router.post('/auth/logout', async (req, res, next) => {
   }
 });
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(6),
+  newPassword: z.string().min(8).max(128),
+});
+
+v1Router.post('/auth/change-password', requireAuth, async (req, res, next) => {
+  try {
+    const b = changePasswordSchema.parse(req.body);
+    await changeOwnPassword(req.user!.id, b.currentPassword, b.newPassword);
+    res.json({ data: { updated: true } });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // --- MODERATION & AUDIT (RBAC PROTECTED) ---
 v1Router.get(
   '/moderation/reports',
@@ -323,3 +344,43 @@ v1Router.get(
     }
   }
 );
+
+// --- ADMIN TEAM / MODERATOR MANAGEMENT (STRICT ADMIN-ONLY RBAC) ---
+v1Router.get('/admin/users', requireAuth, requireRole('ADMIN'), async (_req, res, next) => {
+  try {
+    res.json({ data: await listStaffUsers() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const createStaffSchema = z.object({
+  email: z.string().email(),
+  fullName: z.string().min(2).max(100),
+  password: z.string().min(8).max(128),
+  role: z.enum(['MODERATOR', 'ADMIN']).default('MODERATOR'),
+});
+
+v1Router.post('/admin/users', requireAuth, requireRole('ADMIN'), async (req, res, next) => {
+  try {
+    const b = createStaffSchema.parse(req.body);
+    const created = await createStaffUser(b, req.user!);
+    res.status(201).json({ data: created });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const toggleStaffSchema = z.object({
+  isActive: z.boolean(),
+});
+
+v1Router.patch('/admin/users/:id/status', requireAuth, requireRole('ADMIN'), async (req, res, next) => {
+  try {
+    const b = toggleStaffSchema.parse(req.body);
+    const updated = await setStaffUserActive(req.params.id, b.isActive, req.user!);
+    res.json({ data: updated });
+  } catch (err) {
+    next(err);
+  }
+});
