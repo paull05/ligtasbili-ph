@@ -24,6 +24,28 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   UPLOAD_DIR: z.string().default('./uploads'),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(10),
+  INITIAL_ADMIN_EMAIL: z.string().email().optional().or(z.literal('')),
+  INITIAL_ADMIN_PASSWORD: z.string().min(12).optional().or(z.literal('')),
+  INITIAL_ADMIN_NAME: z.string().min(2).max(100).optional(),
+  SERVE_WEB_DIST: z.enum(['true', 'false']).default('true'),
 });
 
-export const env = envSchema.parse(process.env);
+const parsedEnv = envSchema.parse(process.env);
+
+if (parsedEnv.NODE_ENV === 'production') {
+  const secretFields = [
+    ['HMAC_IDENTIFIER_PEPPER', parsedEnv.HMAC_IDENTIFIER_PEPPER],
+    ['JWT_ACCESS_SECRET', parsedEnv.JWT_ACCESS_SECRET],
+    ['JWT_REFRESH_SECRET', parsedEnv.JWT_REFRESH_SECRET],
+  ] as const;
+
+  for (const [name, val] of secretFields) {
+    if (val.startsWith('dev_only_')) {
+      throw new Error(
+        `[LigtasBili Security Guard] Refusing to start in production with default ${name}. Run "npm run secrets:generate" and update your environment variables.`
+      );
+    }
+  }
+}
+
+export const env = parsedEnv;

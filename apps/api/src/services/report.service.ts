@@ -38,6 +38,7 @@ export interface SubmitReportInput {
   timelineNotes?: string | null;
   reporterAlias?: string;
   reporterFingerprintSeed: string;
+  consentAccepted?: boolean;
   evidenceFiles: UploadedEvidenceMeta[];
 }
 
@@ -166,7 +167,14 @@ export async function submitScamReport(
         autoVerifyBy?.email ?? 'public_reporter',
         autoVerifyBy ? 'REPORT_SEEDED_VERIFIED' : 'REPORT_SUBMITTED_PENDING',
         report.id,
-        JSON.stringify({ caseCode, maskedPreview, modusType: input.modusType, dossierSha256Hash }),
+        JSON.stringify({
+          caseCode,
+          maskedPreview,
+          modusType: input.modusType,
+          dossierSha256Hash,
+          ra10173ConsentAccepted: Boolean(input.consentAccepted ?? autoVerifyBy),
+          consentTimestampUtc: new Date().toISOString(),
+        }),
       ]
     );
 
@@ -268,6 +276,7 @@ export async function submitDisputeAppeal(input: {
   identifierType: IdentifierType;
   claimantContactMasked: string;
   explanation: string;
+  consentAccepted?: boolean;
   proofFileKey?: string | null;
   proofSha256Hash?: string | null;
 }) {
@@ -307,7 +316,15 @@ export async function submitDisputeAppeal(input: {
     await tx.query(
       `INSERT INTO audit_logs (actor_email, action, entity_type, entity_id, details)
        VALUES ('public_claimant', 'APPEAL_SUBMITTED', 'dispute_appeals', $1, $2)`,
-      [appRes.rows[0].id, JSON.stringify({ appealCode, maskedPreview: ident.masked_preview })]
+      [
+        appRes.rows[0].id,
+        JSON.stringify({
+          appealCode,
+          maskedPreview: ident.masked_preview,
+          ra10173ConsentAccepted: Boolean(input.consentAccepted ?? true),
+          consentTimestampUtc: new Date().toISOString(),
+        }),
+      ]
     );
 
     return {
@@ -480,7 +497,7 @@ export async function buildEvidenceDossierPdf(options: {
     .fontSize(8)
     .fillColor('#78716C')
     .text(
-      'Disclaimer: LigtasBili PH is a community fraud-pattern and evidence-packaging tool. Inclusion in a dossier does not constitute a judicial conviction. Bring original unmodified files on your device when filing with PNP-ACG/CICC.'
+      'Legal & Privacy Notice (RA 10173 / RA 10175): Reporter attested that this submission is truthful, based on direct personal knowledge, and compliant with the LigtasBili PH Privacy Policy. LigtasBili PH is a community fraud-pattern and evidence-packaging tool; inclusion in a dossier does not constitute a judicial conviction. Bring original unmodified files on your device when filing with PNP-ACG/CICC.'
     );
 
   doc.end();

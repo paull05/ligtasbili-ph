@@ -100,6 +100,11 @@ const submitReportSchema = z.object({
   timelineNotes: z.string().max(2500).optional().nullable(),
   reporterAlias: z.string().max(80).optional(),
   reporterContactKey: z.string().min(3).max(120).optional(),
+  consentAccepted: z.literal(true, {
+    errorMap: () => ({
+      message: 'You must confirm the RA 10173 Data Privacy & Truthful Report Attestation before submitting.',
+    }),
+  }),
   evidenceFiles: z
     .array(
       z.object({
@@ -137,6 +142,7 @@ v1Router.post('/reports', reportRateLimiter, async (req, res, next) => {
       timelineNotes: b.timelineNotes,
       reporterAlias: b.reporterAlias,
       reporterFingerprintSeed: fingerprintSeed,
+      consentAccepted: b.consentAccepted,
       evidenceFiles: b.evidenceFiles,
     });
     res.status(201).json({ data: created });
@@ -180,6 +186,11 @@ const appealSchema = z.object({
   identifierType: z.enum(['MOBILE_EWALLET', 'BANK_ACCOUNT', 'SHOP_URL']),
   claimantContactMasked: z.string().min(4).max(100),
   explanation: z.string().min(15).max(2500),
+  consentAccepted: z.literal(true, {
+    errorMap: () => ({
+      message: 'You must confirm the RA 10173 Data Privacy & Truthful Dispute Attestation before submitting.',
+    }),
+  }),
   proofFileKey: z.string().optional().nullable(),
   proofSha256Hash: z.string().length(64).optional().nullable(),
 });

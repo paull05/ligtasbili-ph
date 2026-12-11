@@ -1,14 +1,23 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { attachRequestId, errorHandler } from './middleware/errorHandler.js';
 import { v1Router } from './routes/index.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  if (env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
   app.use(attachRequestId);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
@@ -49,6 +58,19 @@ export function createApp() {
       },
     });
   });
+
+  // Serve built React frontend automatically in single-service production deployment (e.g. Render / Railway / VPS)
+  const webDistDir = path.resolve(__dirname, '../../../web/dist');
+  const shouldServeWeb =
+    env.NODE_ENV === 'production' && env.SERVE_WEB_DIST === 'true' && fs.existsSync(path.join(webDistDir, 'index.html'));
+
+  if (shouldServeWeb) {
+    app.use(express.static(webDistDir, { maxAge: '1h' }));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      res.sendFile(path.join(webDistDir, 'index.html'));
+    });
+  }
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Endpoint not found.' } });

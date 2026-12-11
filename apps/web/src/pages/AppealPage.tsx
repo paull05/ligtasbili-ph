@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Scale } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { ApiError, apiRequest } from '../lib/api';
 
@@ -11,18 +12,28 @@ export function AppealPage() {
     claimantContactMasked: '',
     explanation: '',
   });
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ appealCode: string; maskedPreview: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consentAccepted) {
+      setError(
+        t(
+          'Kailangang kumpirmahin muna ang RA 10173 & Truthful Dispute Attestation bago magsumite.',
+          'Please confirm the RA 10173 & Truthful Dispute Attestation before submitting.'
+        )
+      );
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
       const res = await apiRequest<{ appealCode: string; maskedPreview: string }>('/appeals', {
         method: 'POST',
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, consentAccepted: true }),
       });
       setDone(res);
     } catch (err) {
@@ -139,10 +150,30 @@ export function AppealPage() {
             />
           </div>
 
+          <label className="flex items-start gap-2.5 cursor-pointer rounded-xl border border-stone-200 bg-[#FAF9F6] p-3 text-[11px] text-stone-700 leading-relaxed">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded accent-[#0F3D2E] shrink-0"
+            />
+            <span>
+              <strong>{t('RA 10173 & Truthful Dispute Attestation:', 'RA 10173 & Truthful Dispute Attestation:')}</strong>{' '}
+              {t(
+                'Pinatutunayan kong ako ang awtorisadong may-ari o kinatawan ng account na ito, totoo ang paliwanag ko, at sumasang-ayon ako sa ',
+                'I attest that I am the authorized account owner or representative, that my explanation is truthful, and I agree to review under the '
+              )}
+              <Link to="/legal" target="_blank" className="font-semibold text-[#0F3D2E] underline">
+                {t('Privacy Policy & Terms of Use', 'Privacy Policy & Terms of Use')}
+              </Link>
+              .
+            </span>
+          </label>
+
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !consentAccepted}
               className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-5 py-2.5 font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all"
             >
               {submitting ? t('Isinusumite...', 'Submitting...') : t('Isumite ang Apela', 'Submit Appeal')}

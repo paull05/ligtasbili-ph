@@ -1,3 +1,8 @@
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+export const SHOW_DEMO_SAMPLES =
+  import.meta.env.VITE_ENABLE_DEMO === 'true' ||
+  (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO !== 'false');
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -18,7 +23,7 @@ export function getAccessToken() {
 
 async function tryRefresh(): Promise<string | null> {
   try {
-    const res = await fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' });
+    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, { method: 'POST', credentials: 'include' });
     if (!res.ok) return null;
     const json = await res.json();
     const t = json?.data?.accessToken as string | undefined;
@@ -43,7 +48,7 @@ export async function apiRequest<T>(
   }
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
 
-  const res = await fetch(`/api/v1${path}`, { ...options, headers, credentials: 'include' });
+  const res = await fetch(`${API_BASE}/api/v1${path}`, { ...options, headers, credentials: 'include' });
   if (res.status === 401 && retry && !path.startsWith('/auth/login')) {
     const next = await tryRefresh();
     if (next) return apiRequest<T>(path, options, false);

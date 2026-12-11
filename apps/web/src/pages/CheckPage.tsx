@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import { ApiError, apiRequest, formatModus, formatPhp } from '../lib/api';
+import { ApiError, apiRequest, formatModus, formatPhp, SHOW_DEMO_SAMPLES } from '../lib/api';
 
 type IdType = 'MOBILE_EWALLET' | 'BANK_ACCOUNT' | 'SHOP_URL';
 
@@ -173,29 +173,31 @@ export function CheckPage() {
 
           {error && <p className="text-xs text-red-700 font-medium">{error}</p>}
 
-          {/* Color-Coded Synthetic Demo Pills */}
-          <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-stone-500 font-medium inline-flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-[#D97706]" />
-              {t('Subukan (Demo):', 'Try Demo:')}
-            </span>
-            {DEMO_SAMPLES.map((s) => (
-              <button
-                key={s.value}
-                type="button"
-                onClick={() => {
-                  setIdentifierType(s.type);
-                  setIdentifier(s.value);
-                  executeCheck(s.value, s.type);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FBF9F5] px-2.5 py-1 font-mono text-stone-800 hover:border-[#0F3D2E] hover:bg-emerald-50/40 transition-all"
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
-                <span>{s.label}</span>
-                <span className="font-sans text-[10px] text-stone-400">· {s.hint}</span>
-              </button>
-            ))}
-          </div>
+          {/* Color-Coded Synthetic Demo Pills (Automatically hidden in production builds) */}
+          {SHOW_DEMO_SAMPLES && (
+            <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-stone-500 font-medium inline-flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-[#D97706]" />
+                {t('Subukan (Demo):', 'Try Demo:')}
+              </span>
+              {DEMO_SAMPLES.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  onClick={() => {
+                    setIdentifierType(s.type);
+                    setIdentifier(s.value);
+                    executeCheck(s.value, s.type);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FBF9F5] px-2.5 py-1 font-mono text-stone-800 hover:border-[#0F3D2E] hover:bg-emerald-50/40 transition-all"
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
+                  <span>{s.label}</span>
+                  <span className="font-sans text-[10px] text-stone-400">· {s.hint}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Live Result Card with Visual Risk Meter */}

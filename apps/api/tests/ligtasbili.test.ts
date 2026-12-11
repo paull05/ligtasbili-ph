@@ -67,6 +67,7 @@ describe('LigtasBili PH — Privacy, Corroboration Risk, Forensics PDF, Appeals 
         incidentDate: new Date().toISOString().slice(0, 10),
         incidentSummary: 'Synthetic anti-abuse verification test report with detailed narrative.',
         reporterContactKey: 'unique-victim-1@test.ph',
+        consentAccepted: true,
         evidenceFiles: [],
       });
 
@@ -136,5 +137,32 @@ describe('LigtasBili PH — Privacy, Corroboration Risk, Forensics PDF, Appeals 
       .send({ identifier: '109900007777', identifierType: 'BANK_ACCOUNT' });
     expect(checkCleared.body.data.riskLevel).toBe('NO_REPORTS');
     expect(checkCleared.body.data.underAppeal).toBe(false);
+  });
+
+  it('enforces RA 10173 consent attestation server-side on both reports and dispute appeals', async () => {
+    const noConsentReport = await request(app)
+      .post('/api/v1/reports')
+      .send({
+        rawIdentifier: '09178884444',
+        identifierType: 'MOBILE_EWALLET',
+        modusType: 'ONLINE_SELLING_NON_DELIVERY',
+        platform: 'Facebook Marketplace',
+        paymentChannel: 'GCash',
+        amountLostPhp: 950,
+        incidentDate: new Date().toISOString().slice(0, 10),
+        incidentSummary: 'Missing RA 10173 consent test submission that must be blocked.',
+        consentAccepted: false,
+      });
+    expect(noConsentReport.status).toBe(400);
+
+    const noConsentAppeal = await request(app)
+      .post('/api/v1/appeals')
+      .send({
+        rawIdentifier: '09180005555',
+        identifierType: 'MOBILE_EWALLET',
+        claimantContactMasked: 'seller••••@example.ph',
+        explanation: 'Missing RA 10173 consent appeal test that must be blocked.',
+      });
+    expect(noConsentAppeal.status).toBe(400);
   });
 });

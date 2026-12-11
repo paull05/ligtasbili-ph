@@ -149,6 +149,9 @@ export function NavbarLayout() {
                 1326
               </strong>
             </span>
+            <NavLink to="/legal" className="hover:text-[#0F3D2E] font-medium underline underline-offset-2">
+              {t('Privacy & Terms', 'Privacy & Terms')}
+            </NavLink>
             <a href="/api/docs" target="_blank" rel="noreferrer" className="hover:text-[#0F3D2E] font-mono">
               OpenAPI
             </a>

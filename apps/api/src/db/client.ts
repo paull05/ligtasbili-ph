@@ -28,7 +28,19 @@ class PgPoolAdapter implements DatabaseClient {
   private pool: Pool;
 
   constructor(connectionString: string) {
-    this.pool = new Pool({ connectionString, max: 15 });
+    const isLocalhost =
+      connectionString.includes('localhost') ||
+      connectionString.includes('127.0.0.1') ||
+      connectionString.includes('@postgres:');
+    const needsSsl =
+      connectionString.includes('sslmode=require') ||
+      (env.NODE_ENV === 'production' && !isLocalhost && !connectionString.includes('sslmode=disable'));
+
+    this.pool = new Pool({
+      connectionString,
+      max: 15,
+      ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
   }
 
   async query<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[] = []) {
@@ -78,12 +90,15 @@ class PGliteAdapter implements DatabaseClient {
     if (dataDir && dataDir !== 'memory') {
       const resolved = path.resolve(process.cwd(), dataDir);
       fs.mkdirSync(resolved, { recursive: true });
-      const pidFile = path.join(resolved, 'postmaster.pid');
-      if (fs.existsSync(pidFile)) {
-        try {
-          fs.unlinkSync(pidFile);
-        } catch {
-          // ignore
+      const staleFiles = ['postmaster.pid', '.s.PGSQL.5432.lock.out', '.s.PGSQL.5432.lock.in'];
+      for (const f of staleFiles) {
+        const full = path.join(resolved, f);
+        if (fs.existsSync(full)) {
+          try {
+            fs.unlinkSync(full);
+          } catch {
+            // ignore
+          }
         }
       }
       this.db = new PGlite(resolved);

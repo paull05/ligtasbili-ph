@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Download, FileCheck2, Shield, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import { ApiError, apiRequest } from '../lib/api';
+import { API_BASE, ApiError, apiRequest } from '../lib/api';
 
 interface UploadedFile {
   fileKey: string;
@@ -41,6 +42,7 @@ export function ReportPage() {
 
   const [evidenceType, setEvidenceType] = useState<UploadedFile['evidenceType']>('PAYMENT_RECEIPT');
   const [files, setFiles] = useState<UploadedFile[]>([]);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +71,15 @@ export function ReportPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consentAccepted) {
+      setError(
+        t(
+          'Kailangang i-check muna ang RA 10173 Data Privacy & Truthful Report Attestation bago magsumite.',
+          'Please confirm the RA 10173 Data Privacy & Truthful Report Attestation before submitting.'
+        )
+      );
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -81,6 +92,7 @@ export function ReportPage() {
           timelineNotes: form.timelineNotes || null,
           reporterAlias: form.reporterAlias || undefined,
           reporterContactKey: form.reporterContactKey || undefined,
+          consentAccepted: true,
           evidenceFiles: files,
         }),
       });
@@ -93,7 +105,7 @@ export function ReportPage() {
   };
 
   if (created) {
-    const pdfUrl = `/api/v1/reports/${created.reportId}/dossier.pdf?key=${encodeURIComponent(
+    const pdfUrl = `${API_BASE}/api/v1/reports/${created.reportId}/dossier.pdf?key=${encodeURIComponent(
       created.dossierAccessKey
     )}`;
     return (
@@ -152,6 +164,7 @@ export function ReportPage() {
               onClick={() => {
                 setCreated(null);
                 setFiles([]);
+                setConsentAccepted(false);
                 setForm((f) => ({ ...f, rawIdentifier: '', incidentSummary: '', amountLostPhp: '' }));
               }}
               className="rounded-xl border border-stone-200 px-4 py-3 text-xs font-medium text-stone-600 hover:text-stone-950"
@@ -411,23 +424,46 @@ export function ReportPage() {
           )}
         </div>
 
-        <div className="p-6 bg-[#FAF9F6] rounded-b-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-[11px] text-stone-500 flex items-center gap-1.5">
-            <Shield className="h-3.5 w-3.5 text-[#14532D] shrink-0" />
-            {t(
-              'Nire-review muna ng moderator bago tumaas ang public risk score.',
-              'Moderated before impacting public scores to prevent false accusations.'
-            )}
-          </p>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-6 py-2.5 text-xs font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all shrink-0"
-          >
-            {submitting
-              ? t('Ginagawa ang Dossier...', 'Building Dossier...')
-              : t('Isumite & Gumawa ng PDF', 'Submit & Build PDF')}
-          </button>
+        {/* 04 Legal Attestation & RA 10173 Consent */}
+        <div className="p-6 bg-[#FAF9F6] rounded-b-2xl space-y-4">
+          <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-stone-200 bg-white p-3.5 text-[11px] text-stone-700 leading-relaxed">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded accent-[#0F3D2E] shrink-0"
+            />
+            <span>
+              <strong>{t('RA 10173 Data Privacy & Truthful Report Attestation:', 'RA 10173 Data Privacy & Truthful Report Attestation:')}</strong>{' '}
+              {t(
+                'Pinatutunayan kong totoo at sarili kong karanasan ang ulat na ito, walang malisya o personal na pangalan (iwas cyber-libel), at pumapayag akong i-hash ang account identifier at i-proseso ang ebidensya ayon sa ',
+                'I attest in good faith that this report is truthful, based on direct personal knowledge, contains no real personal names or malice, and I consent to HMAC-SHA256 hashing and moderation review under the '
+              )}
+              <Link to="/legal" target="_blank" className="font-semibold text-[#0F3D2E] underline">
+                {t('Privacy Policy & Terms of Use', 'Privacy Policy & Terms of Use')}
+              </Link>
+              .
+            </span>
+          </label>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-[11px] text-stone-500 flex items-center gap-1.5">
+              <Shield className="h-3.5 w-3.5 text-[#14532D] shrink-0" />
+              {t(
+                'Nire-review muna ng moderator bago tumaas ang public risk score.',
+                'Moderated before impacting public scores to prevent false accusations.'
+              )}
+            </p>
+            <button
+              type="submit"
+              disabled={submitting || !consentAccepted}
+              className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-6 py-2.5 text-xs font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all shrink-0"
+            >
+              {submitting
+                ? t('Ginagawa ang Dossier...', 'Building Dossier...')
+                : t('Isumite & Gumawa ng PDF', 'Submit & Build PDF')}
+            </button>
+          </div>
         </div>
       </form>
     </div>

@@ -7,6 +7,7 @@ import { AppealPage } from './pages/AppealPage';
 import { CheckPage } from './pages/CheckPage';
 import { GuidePage } from './pages/GuidePage';
 import { ModerationPage } from './pages/ModerationPage';
+import { PrivacyTermsPage } from './pages/PrivacyTermsPage';
 import { ReportPage } from './pages/ReportPage';
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
               <Route path="/guide" element={<GuidePage />} />
               <Route path="/appeal" element={<AppealPage />} />
               <Route path="/moderation" element={<ModerationPage />} />
+              <Route path="/legal" element={<PrivacyTermsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

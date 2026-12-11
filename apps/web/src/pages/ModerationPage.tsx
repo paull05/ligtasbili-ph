@@ -2,7 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Check, FileText, LogOut, ShieldAlert, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
-import { ApiError, apiRequest, formatModus, formatPhp, getAccessToken } from '../lib/api';
+import {
+  API_BASE,
+  ApiError,
+  apiRequest,
+  formatModus,
+  formatPhp,
+  getAccessToken,
+  SHOW_DEMO_SAMPLES,
+} from '../lib/api';
 
 interface ModReport {
   id: string;
@@ -40,8 +48,8 @@ export function ModerationPage() {
   const { user, loading, login, logout } = useAuth();
   const { lang, t } = useLang();
 
-  const [email, setEmail] = useState('mod@ligtasbili.ph');
-  const [password, setPassword] = useState('LigtasBili@2026!');
+  const [email, setEmail] = useState(SHOW_DEMO_SAMPLES ? 'mod@ligtasbili.ph' : '');
+  const [password, setPassword] = useState(SHOW_DEMO_SAMPLES ? 'LigtasBili@2026!' : '');
   const [loginErr, setLoginErr] = useState<string | null>(null);
 
   const [tab, setTab] = useState<'reports' | 'appeals' | 'audit'>('reports');
@@ -108,7 +116,7 @@ export function ModerationPage() {
   };
 
   const downloadPdf = async (reportId: string, caseCode: string) => {
-    const res = await fetch(`/api/v1/reports/${reportId}/dossier.pdf`, {
+    const res = await fetch(`${API_BASE}/api/v1/reports/${reportId}/dossier.pdf`, {
       headers: { Authorization: `Bearer ${getAccessToken() ?? ''}` },
       credentials: 'include',
     });
@@ -175,25 +183,33 @@ export function ModerationPage() {
             Sign In
           </button>
 
-          <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-            <span>Demo: LigtasBili@2026!</span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setEmail('mod@ligtasbili.ph')}
-                className="underline hover:text-stone-900"
-              >
-                Moderator
-              </button>
-              <button
-                type="button"
-                onClick={() => setEmail('admin@ligtasbili.ph')}
-                className="underline hover:text-stone-900"
-              >
-                Admin
-              </button>
+          {SHOW_DEMO_SAMPLES && (
+            <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+              <span>Demo: LigtasBili@2026!</span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('mod@ligtasbili.ph');
+                    setPassword('LigtasBili@2026!');
+                  }}
+                  className="underline hover:text-stone-900"
+                >
+                  Moderator
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('admin@ligtasbili.ph');
+                    setPassword('LigtasBili@2026!');
+                  }}
+                  className="underline hover:text-stone-900"
+                >
+                  Admin
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </form>
       </div>
     );

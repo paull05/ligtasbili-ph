@@ -10,5 +10,6 @@ uploads/
 apps/api/data/
 apps/api/uploads/
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
