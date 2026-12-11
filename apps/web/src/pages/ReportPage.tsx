@@ -142,7 +142,7 @@ export function ReportPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <a
               href={pdfUrl}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-medium text-white hover:bg-stone-800 transition-colors"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-5 py-3 text-sm font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] shadow-xs transition-all"
             >
               <Download className="h-4 w-4" />
               {t('I-Download ang PNP-ACG / CICC PDF', 'Download PNP-ACG / CICC PDF')}
@@ -190,7 +190,7 @@ export function ReportPage() {
       >
         {/* 01 Account & Modus */}
         <div className="p-6 space-y-4 text-xs">
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-stone-400">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0F3D2E]">
             01 · {t('Account & Klase ng Modus', 'Flagged Account & Modus')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -274,7 +274,7 @@ export function ReportPage() {
 
         {/* 02 Incident Narrative */}
         <div className="p-6 space-y-4 text-xs">
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-stone-400">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B45309]">
             02 · {t('Detalye ng Pangyayari', 'Incident Details')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -360,7 +360,7 @@ export function ReportPage() {
 
         {/* 03 Evidence Upload with SHA-256 */}
         <div className="p-6 space-y-4 text-xs">
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-stone-400">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0F3D2E]">
             03 · {t('Ebidensya (Automatic SHA-256 Chain-of-Custody)', 'Attach Evidence Proofs (Auto SHA-256)')}
           </p>
 
@@ -422,7 +422,7 @@ export function ReportPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl bg-stone-900 px-6 py-2.5 text-xs font-medium text-white hover:bg-stone-800 disabled:opacity-50 transition-colors shrink-0"
+            className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-6 py-2.5 text-xs font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all shrink-0"
           >
             {submitting
               ? t('Ginagawa ang Dossier...', 'Building Dossier...')

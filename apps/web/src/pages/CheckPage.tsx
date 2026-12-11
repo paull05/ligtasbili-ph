@@ -6,6 +6,7 @@ import {
   Lock,
   Search,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
@@ -35,14 +36,13 @@ interface PublicStats {
   highRiskPatterns: number;
   totalLookups: number;
   openAppeals: number;
-  pendingModeration: number;
 }
 
-const DEMO_SAMPLES: Array<{ label: string; type: IdType; value: string; hint: string }> = [
-  { label: '09170009999', type: 'MOBILE_EWALLET', value: '09170009999', hint: 'High Risk' },
-  { label: '09180005555', type: 'MOBILE_EWALLET', value: '09180005555', hint: 'Caution' },
-  { label: '109900007777', type: 'BANK_ACCOUNT', value: '109900007777', hint: 'Under Appeal' },
-  { label: '09171112222', type: 'MOBILE_EWALLET', value: '09171112222', hint: 'Clean' },
+const DEMO_SAMPLES: Array<{ label: string; type: IdType; value: string; hint: string; dot: string }> = [
+  { label: '09170009999', type: 'MOBILE_EWALLET', value: '09170009999', hint: 'High Risk', dot: 'bg-red-600' },
+  { label: '09180005555', type: 'MOBILE_EWALLET', value: '09180005555', hint: 'Caution', dot: 'bg-amber-500' },
+  { label: '109900007777', type: 'BANK_ACCOUNT', value: '109900007777', hint: 'Under Appeal', dot: 'bg-amber-600' },
+  { label: '09171112222', type: 'MOBILE_EWALLET', value: '09171112222', hint: 'Safe', dot: 'bg-emerald-600' },
 ];
 
 export function CheckPage() {
@@ -92,8 +92,8 @@ export function CheckPage() {
     <div className="space-y-12">
       {/* Warm Modern Pinoy Hero */}
       <section className="max-w-2xl mx-auto text-center space-y-5 pt-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1 text-[11px] font-medium text-stone-600">
-          <Lock className="h-3 w-3 text-[#14532D]" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-1 text-[11px] font-semibold text-[#0F3D2E]">
+          <Lock className="h-3 w-3 text-[#15803D]" />
           <span>
             {t(
               'Privacy-Safe · HMAC-SHA256 Lookup (Walang Name Shaming)',
@@ -102,14 +102,14 @@ export function CheckPage() {
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-stone-900 leading-[1.12]">
-          {t(
-            'I-check muna bago mag-GCash o mag-transfer.',
-            'Check the account before you send GCash or transfer.'
-          )}
+        <h1 className="text-3xl sm:text-[40px] font-bold tracking-[-0.03em] text-stone-900 leading-[1.12]">
+          {t('I-check muna bago ', 'Check the account before you ')}
+          <span className="text-[#0F3D2E] underline decoration-[#F59E0B] decoration-[3px] underline-offset-4">
+            {t('mag-GCash o mag-transfer.', 'send GCash or transfer.')}
+          </span>
         </h1>
 
-        <p className="text-sm sm:text-[15px] text-stone-500 leading-relaxed max-w-xl mx-auto">
+        <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed max-w-xl mx-auto">
           {t(
             'Silipin kung may verified scam pattern ang mobile number, e-wallet, bank account, o shop link — at gumawa ng SHA-256 PNP-ACG Evidence PDF kung nabiktima ka na.',
             'Check verified fraud patterns for mobile numbers, e-wallets, bank accounts, or shop links — and build a tamper-evident PNP-ACG/CICC Evidence PDF if you were scammed.'
@@ -118,10 +118,10 @@ export function CheckPage() {
       </section>
 
       {/* Main Checker Box */}
-      <section className="max-w-2xl mx-auto space-y-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <section className="max-w-2xl mx-auto space-y-5">
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 sm:p-6 shadow-md shadow-stone-900/[0.04] space-y-4">
           {/* Segmented Identifier Type */}
-          <div className="inline-flex rounded-xl bg-stone-100 p-1">
+          <div className="inline-flex rounded-xl bg-[#F2EFE9] p-1">
             {(
               [
                 ['MOBILE_EWALLET', t('Mobile / GCash / Maya', 'Mobile / E-Wallet')],
@@ -133,10 +133,10 @@ export function CheckPage() {
                 key={val}
                 type="button"
                 onClick={() => setIdentifierType(val)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   identifierType === val
-                    ? 'bg-white text-stone-950 shadow-2xs'
-                    : 'text-stone-500 hover:text-stone-900'
+                    ? 'bg-[#0F3D2E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-[#0F3D2E]'
                 }`}
               >
                 {lbl}
@@ -158,25 +158,26 @@ export function CheckPage() {
                     ? t('Hal. 1099-0000-7777', 'e.g. 1099-0000-7777')
                     : t('Hal. fb.com/shop-name', 'e.g. fb.com/shop-name')
                 }
-                className="w-full rounded-xl border border-stone-200 bg-[#FAF9F6] pl-10 pr-4 py-3 font-mono text-sm text-stone-900 placeholder:font-sans placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-stone-200 bg-[#FBF9F5] pl-10 pr-4 py-3 font-mono text-sm text-stone-900 placeholder:font-sans placeholder:text-stone-400 focus:bg-white focus:border-[#0F3D2E] focus:ring-2 focus:ring-emerald-900/10 focus:outline-none transition-all"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-50 transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-6 py-3 text-sm font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all shrink-0"
             >
               {loading ? t('Sinusuri...', 'Checking...') : t('I-Check Ngayon', 'Check Risk')}
-              {!loading && <ArrowRight className="h-4 w-4" />}
+              {!loading && <ArrowRight className="h-4 w-4 text-amber-300" />}
             </button>
           </form>
 
           {error && <p className="text-xs text-red-700 font-medium">{error}</p>}
 
-          {/* Synthetic Demo Pills */}
-          <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-stone-400 font-medium">
-              {t('Subukan (Synthetic Demo):', 'Try Synthetic Demo:')}
+          {/* Color-Coded Synthetic Demo Pills */}
+          <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="text-stone-500 font-medium inline-flex items-center gap-1">
+              <Sparkles className="h-3 w-3 text-[#D97706]" />
+              {t('Subukan (Demo):', 'Try Demo:')}
             </span>
             {DEMO_SAMPLES.map((s) => (
               <button
@@ -187,8 +188,9 @@ export function CheckPage() {
                   setIdentifier(s.value);
                   executeCheck(s.value, s.type);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 font-mono text-stone-700 hover:border-stone-400 hover:bg-white transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FBF9F5] px-2.5 py-1 font-mono text-stone-800 hover:border-[#0F3D2E] hover:bg-emerald-50/40 transition-all"
               >
+                <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
                 <span>{s.label}</span>
                 <span className="font-sans text-[10px] text-stone-400">· {s.hint}</span>
               </button>
@@ -196,29 +198,28 @@ export function CheckPage() {
           </div>
         </div>
 
-        {/* Live Result Card */}
+        {/* Live Result Card with Visual Risk Meter */}
         {result && (
-          <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs">
-            {/* Risk Header */}
+          <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-md shadow-stone-900/[0.04]">
             <div
               className={`px-6 py-5 flex items-start justify-between gap-4 ${
                 result.riskLevel === 'HIGH_RISK'
-                  ? 'bg-red-700 text-white'
+                  ? 'bg-gradient-to-r from-red-800 to-red-700 text-white'
                   : result.riskLevel === 'CAUTION'
-                  ? 'bg-amber-600 text-white'
-                  : 'bg-[#14532D] text-white'
+                  ? 'bg-gradient-to-r from-amber-700 to-amber-600 text-white'
+                  : 'bg-gradient-to-r from-[#0F3D2E] to-[#166534] text-white'
               }`}
             >
               <div className="flex items-start gap-3">
                 {result.riskLevel === 'HIGH_RISK' ? (
-                  <AlertOctagon className="h-5 w-5 shrink-0 mt-0.5" />
+                  <AlertOctagon className="h-5 w-5 shrink-0 mt-0.5 text-red-200" />
                 ) : result.riskLevel === 'CAUTION' ? (
-                  <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-200" />
                 ) : (
-                  <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5" />
+                  <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5 text-emerald-300" />
                 )}
                 <div>
-                  <h2 className="text-sm font-semibold tracking-tight">
+                  <h2 className="text-sm font-bold tracking-tight">
                     {result.riskLevel === 'HIGH_RISK'
                       ? t(
                           'MATAAS ANG RISK — Maraming Verified Fraud Reports',
@@ -229,16 +230,13 @@ export function CheckPage() {
                           'MAG-INGAT — May Verified Report sa Account na Ito',
                           'CAUTION — Verified Report Found'
                         )
-                      : t(
-                          'Walang Nakitang Verified Report',
-                          'No Verified Reports Found'
-                        )}
+                      : t('Walang Nakitang Verified Report', 'No Verified Reports Found')}
                   </h2>
                   <p className="text-xs opacity-90 mt-0.5">
                     {result.riskLevel === 'NO_REPORTS'
                       ? t(
                           'Hindi ito 100% garantiya na ligtas — gamitin pa rin ang Safety Checklist bago magbayad.',
-                          'This is not a 100% guarantee of safety — still follow our pre-payment checklist.'
+                          'Not a 100% guarantee of safety — still follow our pre-payment checklist.'
                         )
                       : t(
                           'Huwag munang mag-send ng pera. I-verify nang mabuti o humingi ng COD / video call.',
@@ -249,15 +247,29 @@ export function CheckPage() {
               </div>
 
               <div className="text-right shrink-0">
-                <span className="text-[10px] uppercase tracking-wider opacity-75 block">Score</span>
+                <span className="text-[10px] uppercase tracking-wider opacity-75 block">Risk Score</span>
                 <span className="font-mono text-2xl font-bold">{result.riskScore}/100</span>
               </div>
+            </div>
+
+            {/* Visual Risk Bar */}
+            <div className="h-1.5 w-full bg-stone-100">
+              <div
+                className={`h-full transition-all duration-500 ${
+                  result.riskLevel === 'HIGH_RISK'
+                    ? 'bg-red-600'
+                    : result.riskLevel === 'CAUTION'
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-600'
+                }`}
+                style={{ width: `${Math.max(result.riskScore, 6)}%` }}
+              />
             </div>
 
             {/* Details Body */}
             <div className="p-6 space-y-5 text-xs">
               {result.underAppeal && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+                <div className="rounded-xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-amber-950">
                   <strong>{t('Paalala (Under Appeal):', 'Fairness Notice (Under Appeal):')}</strong>{' '}
                   {t(
                     'Ang may-ari ng account na ito ay nagsumite ng opisyal na apela na kasalukuyang sinusuri ng moderator.',
@@ -268,23 +280,19 @@ export function CheckPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-stone-100">
                 <div>
-                  <p className="text-[11px] text-stone-400">{t('Masked ID', 'Masked ID')}</p>
-                  <p className="font-mono font-semibold text-stone-900 mt-0.5">
-                    {result.maskedPreview}
-                  </p>
+                  <p className="text-[11px] text-stone-400">Masked ID</p>
+                  <p className="font-mono font-bold text-stone-900 mt-0.5">{result.maskedPreview}</p>
                 </div>
                 <div>
                   <p className="text-[11px] text-stone-400">HMAC-SHA256</p>
-                  <p className="font-mono text-stone-600 mt-0.5">{result.identifierHashPreview}</p>
+                  <p className="font-mono text-[#0F3D2E] mt-0.5">{result.identifierHashPreview}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-stone-400">
-                    {t('Verified Reports', 'Verified Reports')}
-                  </p>
+                  <p className="text-[11px] text-stone-400">Verified Reports</p>
                   <p className="font-semibold text-stone-900 mt-0.5 tabular-nums">
                     {result.verifiedReportCount}{' '}
                     <span className="font-normal text-stone-400">
-                      ({result.distinctReporterCount} {t('magkaibang nag-report', 'reporters')})
+                      ({result.distinctReporterCount} {t('nag-report', 'reporters')})
                     </span>
                   </p>
                 </div>
@@ -305,10 +313,12 @@ export function CheckPage() {
                     {result.modusBreakdown.map((m) => (
                       <span
                         key={m.modusType}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-stone-800 font-medium"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-1 text-amber-950 font-medium"
                       >
                         {formatModus(m.modusType, lang)}
-                        <span className="font-mono text-[11px] text-stone-400">×{m.count}</span>
+                        <span className="font-mono text-[11px] text-amber-700 font-bold">
+                          ×{m.count}
+                        </span>
                       </span>
                     ))}
                   </div>
@@ -317,12 +327,12 @@ export function CheckPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stone-100">
                 <p className="text-[11px] text-stone-400">{result.privacyNotice}</p>
-                <div className="flex items-center gap-3 shrink-0 font-medium">
-                  <Link to="/report" className="text-stone-900 hover:underline">
+                <div className="flex items-center gap-3 shrink-0 font-semibold">
+                  <Link to="/report" className="text-[#0F3D2E] hover:underline">
                     {t('Mag-Report + PDF →', 'Report + PDF →')}
                   </Link>
                   {result.found && (
-                    <Link to="/appeal" className="text-stone-500 hover:text-stone-900">
+                    <Link to="/appeal" className="text-amber-700 hover:text-amber-900">
                       {t('Mag-Apela', 'Dispute')}
                     </Link>
                   )}
@@ -333,39 +343,39 @@ export function CheckPage() {
         )}
       </section>
 
-      {/* Hairline Live Community Telemetry */}
+      {/* Two-Tone Live Community Telemetry Strip */}
       {stats && (
         <section className="max-w-3xl mx-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-stone-200 bg-white divide-y sm:divide-y-0 sm:divide-x divide-stone-200 overflow-hidden text-center">
-            <div className="p-5">
-              <p className="text-2xl font-semibold tracking-tight tabular-nums text-stone-900">
+          <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-emerald-900/15 bg-white divide-y sm:divide-y-0 sm:divide-x divide-stone-200/80 overflow-hidden text-center shadow-xs">
+            <div className="p-5 bg-emerald-50/40">
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-[#0F3D2E]">
                 {stats.verifiedReports}
               </p>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] font-medium text-stone-500 mt-1">
                 {t('Verified Reports', 'Verified Reports')}
               </p>
             </div>
-            <div className="p-5">
-              <p className="text-2xl font-semibold tracking-tight tabular-nums text-red-700">
+            <div className="p-5 bg-red-50/30">
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-red-700">
                 {stats.highRiskPatterns}
               </p>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] font-medium text-stone-500 mt-1">
                 {t('High-Risk Patterns', 'High-Risk Patterns')}
               </p>
             </div>
-            <div className="p-5">
-              <p className="text-2xl font-semibold tracking-tight tabular-nums text-stone-900">
+            <div className="p-5 bg-amber-50/35">
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-[#B45309]">
                 {stats.totalLookups}
               </p>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] font-medium text-stone-500 mt-1">
                 {t('Pre-Payment Checks', 'Pre-Payment Checks')}
               </p>
             </div>
             <div className="p-5">
-              <p className="text-2xl font-semibold tracking-tight tabular-nums text-stone-900">
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-stone-800">
                 {stats.openAppeals}
               </p>
-              <p className="text-[11px] text-stone-400 mt-1">
+              <p className="text-[11px] font-medium text-stone-500 mt-1">
                 {t('Active Appeals', 'Active Appeals')}
               </p>
             </div>

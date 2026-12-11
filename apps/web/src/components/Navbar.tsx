@@ -16,34 +16,40 @@ export function NavbarLayout() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C1917]">
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF9F6]/90 backdrop-blur">
+    <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1C1917]">
+      {/* Signature 3px Forest Emerald -> Warm Gold Top Accent Bar */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#0F3D2E] via-[#15803D] to-[#D97706]" />
+
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FBF9F5]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-          {/* Modern Filipino Brand Mark */}
-          <NavLink to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#14532D] text-white">
-              <ShieldCheck className="h-4 w-4" />
+          {/* Two-Tone Filipino Craft Brand Mark */}
+          <NavLink to="/" className="flex items-center gap-2.5 group">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F3D2E] to-[#166534] text-white shadow-xs">
+              <ShieldCheck className="h-4.5 w-4.5" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#F59E0B] ring-2 ring-[#FBF9F5]" />
             </div>
             <div className="leading-none">
-              <span className="text-[15px] font-semibold tracking-[-0.02em] text-stone-900">
+              <span className="text-[15px] font-bold tracking-[-0.02em] text-[#0F3D2E]">
                 LigtasBili
               </span>
-              <span className="ml-1 font-mono text-[10px] font-semibold text-[#14532D]">PH</span>
+              <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
+                PH
+              </span>
             </div>
           </NavLink>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1 rounded-xl bg-white/80 border border-stone-200/80 p-1 shadow-2xs">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 end={l.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-[13px] transition-colors ${
+                  `rounded-lg px-3 py-1.5 text-[13px] transition-all ${
                     isActive
-                      ? 'bg-stone-900 text-white font-medium'
-                      : 'text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 font-medium'
+                      ? 'bg-[#0F3D2E] text-white font-medium shadow-2xs'
+                      : 'text-stone-600 hover:text-[#0F3D2E] hover:bg-emerald-50/70 font-medium'
                   }`
                 }
               >
@@ -52,18 +58,20 @@ export function NavbarLayout() {
             ))}
           </nav>
 
-          {/* Right Controls: Live FIL | EN Switcher */}
+          {/* Right Controls: Warm Gold / Forest FIL | EN Switcher */}
           <div className="flex items-center gap-2">
             <div
-              className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-[11px] font-semibold"
+              className="inline-flex rounded-xl border border-stone-200 bg-white p-0.5 text-[11px] font-semibold shadow-2xs"
               role="group"
               aria-label="Language toggle"
             >
               <button
                 type="button"
                 onClick={() => setLang('fil')}
-                className={`rounded-md px-2 py-1 transition-colors ${
-                  lang === 'fil' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'
+                className={`rounded-lg px-2.5 py-1 transition-all ${
+                  lang === 'fil'
+                    ? 'bg-[#D97706] text-white shadow-2xs'
+                    : 'text-stone-500 hover:text-stone-900'
                 }`}
               >
                 FIL
@@ -71,8 +79,10 @@ export function NavbarLayout() {
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`rounded-md px-2 py-1 transition-colors ${
-                  lang === 'en' ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-900'
+                className={`rounded-lg px-2.5 py-1 transition-all ${
+                  lang === 'en'
+                    ? 'bg-[#0F3D2E] text-white shadow-2xs'
+                    : 'text-stone-500 hover:text-stone-900'
                 }`}
               >
                 EN
@@ -101,7 +111,9 @@ export function NavbarLayout() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `block rounded-lg px-3 py-2 text-sm font-medium ${
-                    isActive ? 'bg-stone-900 text-white' : 'text-stone-700 hover:bg-stone-100'
+                    isActive
+                      ? 'bg-[#0F3D2E] text-white'
+                      : 'text-stone-700 hover:bg-emerald-50/70 hover:text-[#0F3D2E]'
                   }`
                 }
               >
@@ -112,22 +124,32 @@ export function NavbarLayout() {
         )}
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-5 py-10">
-        <Outlet />
+      <main className="flex-1 hero-glow">
+        <div className="mx-auto w-full max-w-5xl px-5 py-10">
+          <Outlet />
+        </div>
       </main>
 
-      <footer className="border-t border-stone-200/80 py-6 text-xs text-stone-400">
+      <footer className="border-t border-stone-200/80 bg-white/70 py-6 text-xs text-stone-500">
         <div className="mx-auto max-w-5xl px-5 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p>
-            LigtasBili PH ·{' '}
-            {t(
-              'Walang public name shaming · Privacy-safe HMAC-SHA256 (RA 10173)',
-              'Zero public shaming · Privacy-safe HMAC-SHA256 (RA 10173)'
-            )}
+          <p className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#15803D]" />
+            <span>
+              <strong className="text-[#0F3D2E]">LigtasBili PH</strong> ·{' '}
+              {t(
+                'Walang public name shaming · Privacy-safe HMAC-SHA256 (RA 10173)',
+                'Zero public shaming · Privacy-safe HMAC-SHA256 (RA 10173)'
+              )}
+            </span>
           </p>
           <div className="flex items-center gap-4">
-            <span>CICC Cybercrime Hotline: <strong className="text-stone-600 font-mono">1326</strong></span>
-            <a href="/api/docs" target="_blank" rel="noreferrer" className="hover:text-stone-900 font-mono">
+            <span>
+              CICC Hotline:{' '}
+              <strong className="text-[#B45309] font-mono bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                1326
+              </strong>
+            </span>
+            <a href="/api/docs" target="_blank" rel="noreferrer" className="hover:text-[#0F3D2E] font-mono">
               OpenAPI
             </a>
           </div>

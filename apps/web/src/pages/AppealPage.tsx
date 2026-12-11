@@ -143,7 +143,7 @@ export function AppealPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-800 disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] px-5 py-2.5 font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] disabled:opacity-50 shadow-xs transition-all"
             >
               {submitting ? t('Isinusumite...', 'Submitting...') : t('Isumite ang Apela', 'Submit Appeal')}
             </button>

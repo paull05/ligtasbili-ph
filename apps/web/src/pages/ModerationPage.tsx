@@ -170,7 +170,7 @@ export function ModerationPage() {
           </div>
           <button
             type="submit"
-            className="w-full rounded-xl bg-stone-900 py-2.5 font-medium text-white hover:bg-stone-800"
+            className="w-full rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#166534] py-2.5 font-semibold text-white hover:from-[#0B2E22] hover:to-[#14532D] shadow-xs transition-all"
           >
             Sign In
           </button>
@@ -226,7 +226,7 @@ export function ModerationPage() {
         </div>
       )}
 
-      <div className="inline-flex rounded-xl bg-stone-200/70 p-1">
+      <div className="inline-flex rounded-xl bg-[#F2EFE9] p-1">
         {(
           [
             ['reports', `Reports (${reports.length})`],
@@ -238,8 +238,8 @@ export function ModerationPage() {
             key={k}
             type="button"
             onClick={() => setTab(k)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
-              tab === k ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600 hover:text-stone-950'
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              tab === k ? 'bg-[#0F3D2E] text-white shadow-2xs' : 'text-stone-600 hover:text-[#0F3D2E]'
             }`}
           >
             {lbl}

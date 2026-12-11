@@ -99,10 +99,10 @@ export function GuidePage() {
             </p>
           </div>
           <span
-            className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-full ${
+            className={`font-mono text-xs font-bold px-3 py-1 rounded-full ${
               pct === 100
-                ? 'bg-[#14532D] text-white'
-                : 'bg-stone-100 text-stone-600'
+                ? 'bg-[#0F3D2E] text-amber-300'
+                : 'bg-amber-50 text-amber-800 border border-amber-200'
             }`}
           >
             {pct}% {pct === 100 ? t('Handa', 'Ready') : ''}
@@ -147,9 +147,23 @@ export function GuidePage() {
           {t('Mga Pinakakaraniwang Modus sa Pilipinas (PNP-ACG)', 'Prevalent Philippine Scam Patterns (PNP-ACG)')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MODUS_CARDS.map((m) => (
-            <div key={m.titleEn} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-2">
-              <h3 className="text-sm font-semibold text-stone-900">{t(m.titleFil, m.titleEn)}</h3>
+          {MODUS_CARDS.map((m, idx) => (
+            <div
+              key={m.titleEn}
+              className="rounded-2xl border border-stone-200 bg-white p-5 space-y-2 shadow-2xs hover:border-[#0F3D2E]/40 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                    idx % 2 === 0
+                      ? 'bg-emerald-50 text-[#0F3D2E]'
+                      : 'bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  0{idx + 1}
+                </span>
+                <h3 className="text-sm font-semibold text-stone-900">{t(m.titleFil, m.titleEn)}</h3>
+              </div>
               <p className="text-xs text-stone-600 leading-relaxed">{t(m.descFil, m.descEn)}</p>
             </div>
           ))}
@@ -157,7 +171,7 @@ export function GuidePage() {
       </section>
 
       {/* Official PH Hotlines */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+      <section className="rounded-2xl border border-emerald-900/15 bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/40 p-6 space-y-3 shadow-xs">
         <div className="flex items-center gap-2 text-stone-900">
           <PhoneCall className="h-4 w-4 text-[#14532D]" />
           <h2 className="text-sm font-semibold">
